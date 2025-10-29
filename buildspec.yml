@@ -1,0 +1,24 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 415177010247.dkr.ecr.ap-south-1.amazonaws.com/saicharan-019
+  build:
+    commands:
+      - echo Building the Docker image...
+      - docker build -t saicharan-019 .
+      - echo Tagging the Docker image...
+      - docker tag saicharan-019:latest 415177010247.dkr.ecr.ap-south-1.amazonaws.com/saicharan-019:latest
+
+  post_build:
+    commands:
+      - echo Pushing the Docker image to Amazon ECR...
+      -docker push 415177010247.dkr.ecr.ap-south-1.amazonaws.com/saicharan-019:latest
+      - echo Creating imagedefinitions.json file for ECS deployment...
+      - echo '[{"name":" 2048-task-019","imageUri":"415177010247.dkr.ecr.ap-south-1.amazonaws.com/saicharan-019:latest"}]' > imagedefinitions.json
+artifacts:
+  files:
+    - imagedefinitions.json
+
